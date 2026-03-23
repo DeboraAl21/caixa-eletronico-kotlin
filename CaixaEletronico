@@ -1,0 +1,157 @@
+import kotlin.system.exitProcess
+
+var saldo = 100.5f // Float
+val senhaCorreta: Int = 3589
+var senhaValida: Int = 0 // Variável global de validação
+
+fun main() {
+
+    println("Digite seu nome: ")
+    var nomeUsuario = readln()
+
+    println("\nOlá $nomeUsuario, é um prazer ter você por aqui!\n")
+
+    println("\n===== MENU PRINCIPAL =====\n")
+    println("1. Ver saldo\n")
+    println("2. Depositar\n")
+    println("3. Sacar\n")
+    println("4. Ver extrato\n")
+    println("5. Transferência\n")
+    println("6. Sair\n")
+    println("Escolha uma opção: ")
+
+    inicio()
+}
+
+fun inicio() {
+    val escolha = readLine()?.toIntOrNull()
+
+    when (escolha) {
+        1 -> verSaldo()
+        2 -> fazerDeposito()
+        3 -> fazerSaque()
+        4 -> verExtrato()
+        5 -> fazerTransferencia()
+        6 -> sair()
+        else -> erro()
+    }
+}
+
+fun ValidarSenha() {
+    println("Informe sua senha: ")
+    var senhaDigitada = readln().toInt()
+
+    if (senhaDigitada == senhaCorreta) {
+        senhaValida = 1
+    } else {
+        senhaValida = 0
+        println("Senha incorreta! Tente novamente.\n")
+    }
+}
+
+fun verSaldo() {
+
+    ValidarSenha()
+
+    if (senhaValida == 1) {
+        println("Seu saldo atual é: $saldo")
+    }
+
+    inicio()
+}
+
+fun fazerDeposito() {
+    print("Qual o valor para depósito? ")
+    val deposito = readlnOrNull()?.toFloatOrNull()
+
+    if (deposito == null) {
+        println("Por favor, informe um número válido.")
+        fazerDeposito()
+    } else {
+        saldo += deposito
+        println("Depósito realizado! Saldo atual: $saldo")
+        inicio()
+    }
+}
+
+fun fazerSaque() {
+    ValidarSenha()
+
+    if (senhaValida == 1) {
+
+        print("Qual o valor para saque? ")
+        val saque = readLine()?.toFloatOrNull()
+
+        if (saque == null) {
+            println("Por favor, informe um número válido.")
+            fazerSaque()
+        } else if (saque > saldo) {
+            println("Saldo insuficiente!")
+            inicio()
+        } else {
+            saldo -= saque
+            println("Saque realizado!")
+            println("Saldo atualizado: $saldo")
+            inicio()
+        }
+    } else {
+        fazerSaque()
+    }
+}
+
+fun fazerTransferencia() {
+    ValidarSenha()
+
+    if (senhaValida == 1) {
+        println("Por favor, informe um valor para transferir: ")
+        val transferir = readln().toFloatOrNull()
+
+        if (transferir == null) {
+            println("Informe um valor válido.\n")
+        } else if (transferir <= 0) {
+            println("Operação não autorizada.\n")
+        } else if (transferir > saldo) {
+            println("Operação não autorizada. Saldo insuficiente.\n")
+        } else {
+            saldo -= transferir
+            println("Transferência realizada com sucesso!\n")
+            println("Saldo atual: $saldo, valor transferido: $transferir")
+        }
+    }
+
+    inicio()
+}
+
+fun verExtrato() {
+
+    ValidarSenha()
+
+    if (senhaValida == 1) {
+        println("\n===== EXTRATO =====\n")
+        println("Depósito inicial........ R$ 150.00\n")
+        println("Mercado................ - R$ 37.90\n")
+        println("Padaria................ - R$ 12.50\n")
+        println("Farmácia............... - R$ 20.00\n")
+        println("Transf. Recebida....... R$ 80.00\n")
+        println("-----------------------------------\n")
+        println("Saldo atual............ R$ $saldo \n")
+    }
+
+    inicio()
+}
+
+fun erro() {
+    println("Por favor, informe um número entre 1 e 6.")
+    inicio()
+}
+
+fun sair() {
+    print("Você deseja sair? (S/N) ")
+    val confirma = readlnOrNull().orEmpty().uppercase()
+
+    when (confirma) {
+        "S" -> exitProcess(0)
+        "N" -> inicio()
+        else -> sair()
+    }
+}
